@@ -1,0 +1,39 @@
+.vtt-table{position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;overflow:hidden;background:#141419;color:#f3eee9;font:14px/1.4 system-ui,sans-serif;overscroll-behavior:none}
+.vtt-table *{box-sizing:border-box}
+.vtt-table button,.vtt-table select{font:inherit;cursor:pointer;border:1px solid #4a424c;border-radius:8px;padding:9px 12px;background:#2b2630;color:#f3eee9;min-height:42px}
+.vtt-table button:hover:not(:disabled){background:#3c3442;border-color:#aa946d}
+.vtt-table button:disabled,.vtt-table input:disabled,.vtt-table select:disabled{opacity:.5;cursor:not-allowed}
+.vtt-table button:focus-visible,.vtt-table input:focus-visible,.vtt-table select:focus-visible{outline:2px solid #d9b97a;outline-offset:2px}
+.vtt-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.vtt-canvas:active{cursor:grabbing}
+.vtt-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));background:linear-gradient(#161419ea,#161419b8);border-bottom:1px solid #3c343d;z-index:5}
+.vtt-table .vtt-icon{min-width:42px;flex:none;padding:7px;font-size:21px;line-height:1}
+.vtt-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vtt-title strong,.vtt-title small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vtt-title strong{font:600 17px Georgia,serif;color:#e4ca97}
+.vtt-title small{font-size:11px;color:#c4bbc5}
+.vtt-table .vtt-home{flex:none;padding:8px 10px}
+.vtt-notice{position:absolute;z-index:7;top:calc(72px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;display:flex;gap:8px;align-items:center;background:#3e3041;border:1px solid #947b94;border-radius:9px;padding:8px 12px;box-shadow:0 4px 20px #0007}
+.vtt-notice button{min-height:32px;padding:4px 8px}
+.vtt-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:calc(100% - 32px);width:max-content;text-align:center;display:grid;gap:12px;justify-items:center;color:#ded7e0;pointer-events:none}
+.vtt-empty button{pointer-events:auto;background:#66512e;border-color:#b39a68}
+.vtt-empty small{max-width:320px;color:#bab2bf}
+.vtt-diamond{font-size:40px;color:#c5a56c;line-height:1}
+.vtt-bottom{position:absolute;z-index:3;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px;background:#211e27de;border:1px solid #4a424c;border-radius:12px;box-shadow:0 6px 24px #0006;white-space:nowrap}
+.vtt-bottom output{min-width:49px;text-align:center;color:#e6d7bb;font-variant-numeric:tabular-nums}
+.vtt-bottom button{min-width:42px}
+.vtt-drawer{position:absolute;top:calc(59px + env(safe-area-inset-top));left:0;bottom:0;width:min(320px,86vw);overflow-y:auto;overscroll-behavior:contain;background:#211e27f7;border-right:1px solid #504650;box-shadow:8px 0 30px #0006;padding:16px 14px calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));z-index:4;touch-action:pan-y}
+.vtt-drawer h2{font:600 20px Georgia,serif;margin:0 0 12px;color:#e4ca97}
+.vtt-drawer h3{font-size:15px;font-weight:600;margin:0;color:#e9d9ba}
+.vtt-drawer section{display:grid;gap:11px;padding:14px 0;border-top:1px solid #443c47}
+.vtt-drawer small{color:#bfb6c5}
+.vtt-range{display:grid;gap:5px}
+.vtt-range span{display:flex;justify-content:space-between;gap:10px}
+.vtt-range output{color:#dec491;font-variant-numeric:tabular-nums}
+.vtt-table .vtt-range input[type=range]{width:100%;height:28px;margin:0;padding:0;accent-color:#d6b679;touch-action:pan-y;background:transparent}
+.vtt-check,.vtt-color{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.vtt-table .vtt-check input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#d6b679}
+.vtt-table .vtt-color select{width:auto}
+.vtt-table .vtt-danger{color:#f2aaa8;border-color:#835254;background:#402c32}
+.vtt-save button:first-of-type{background:#6a542f;border-color:#b9a174}
+@media(max-width:480px){.vtt-top{gap:5px}.vtt-title strong{font-size:15px}.vtt-title small{font-size:10px}.vtt-home{font-size:12px!important}.vtt-bottom{bottom:calc(8px + env(safe-area-inset-bottom))}.vtt-drawer{width:min(320px,88vw)}}
