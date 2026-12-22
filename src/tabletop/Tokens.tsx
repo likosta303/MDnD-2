@@ -35,7 +35,7 @@ const style=`
 .vtt-table .mdnd-token{position:absolute;display:block;border:0;min-width:0;min-height:0;padding:0;margin:0;border-radius:0;background:transparent!important;touch-action:none;user-select:none;pointer-events:none}
 .vtt-table .mdnd-token[data-control="yes"]{pointer-events:auto;cursor:grab}
 .vtt-table .mdnd-token[data-control="yes"]:active{cursor:grabbing}
-.mdnd-token-art{position:absolute;inset:0;overflow:hidden;border:2.5px solid var(--team);border-radius:8%;box-shadow:0 0 12px var(--team);display:grid;place-items:center;background:#282330;color:#f4e1b7;font-weight:700;line-height:1}
+.mdnd-token-art{position:absolute;inset:0;overflow:hidden;border:2.5px solid var(--team);border-radius:50%;box-shadow:0 0 12px var(--team);display:grid;place-items:center;background:#282330;color:#f4e1b7;font-weight:700;line-height:1}
 .mdnd-token[data-selected="yes"] .mdnd-token-art{outline:3px solid #ffe4a6;outline-offset:2px}
 .mdnd-token-art img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
 .mdnd-token-name{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);max-width:180%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#141217e8;border:1px solid #514657;color:white;font-weight:600;border-radius:4px;padding:2px 5px;pointer-events:none}
