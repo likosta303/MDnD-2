@@ -81,9 +81,7 @@ export function App() {
           <nav>{sections.map(s => <a className="tile" href={'#' + s.id} key={s.id}><span aria-hidden="true">{s.icon}</span><h2>{s.name}</h2><p>{s.description}</p></a>)}</nav>
         </>
       )}
-      <footer>MDnD 2.0 · Alpha 0.4.0</footer>
+      <footer>MDnD 2.0 · Alpha 0.5.0</footer>
     </main>
   );
 }
-
-
