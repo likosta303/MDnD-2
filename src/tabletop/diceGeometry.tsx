@@ -54,7 +54,10 @@ function raw(sides:Sides):V[]{
     const a=2*Math.PI*i/5,b=a+Math.PI/5;
     ring.push([Math.cos(a),Math.sin(a),h],[Math.cos(b),Math.sin(b),-h]);
   }
-  return hull(ring).map(face=>mul(face.normal,1/dot(face.normal,face.center)));
+  return hull(ring).map(face => {
+  const p = mul(face.normal, 1 / dot(face.normal, face.center));
+  return [p[0], p[1], p[2] * 0.75] as V;
+});
 }
 
 const cache=new Map<Sides,Solid>();
