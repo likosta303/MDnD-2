@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { supabase, errorMessage } from '../services/supabase';
+import { readSnapshot } from '../tabletop/tableModel';
+import type { TableSnapshot } from '../tabletop/tableModel';
+const Tabletop = lazy(() => import('../tabletop/Tabletop'));
 
 type Role = 'master' | 'player';
 type GameSession = {
@@ -34,6 +37,11 @@ export function Sessions({ userId }: { userId: string }) {
   const [deleteTarget, setDeleteTarget] = useState<GameSession | null>(null);
   const [active, setActive] = useState<ActiveSession | null>(null);
   const [tableStatus, setTableStatus] = useState('Подключение к столу…');
+  const [snapshot, setSnapshot] = useState<TableSnapshot | null>(null);
+  const acceptSnapshot = useCallback((next: TableSnapshot) => {
+    if (activeRef.current?.session.id !== next.sessionId) return;
+    setSnapshot(old => old?.sessionId === next.sessionId && old.revision >= next.revision ? old : next);
+  }, []);
 
   useEffect(() => {
     alive.current = true;
@@ -41,8 +49,6 @@ export function Sessions({ userId }: { userId: string }) {
       alive.current = false;
       const current = activeRef.current;
       activeRef.current = null;
-      // При обычной навигации освобождаем место немедленно.
-      // Закрытие вкладки без запроса обрабатывается таймаутом на сервере.
       if (current) void Promise.resolve(supabase.rpc('vtt2_leave', {
         p_session: current.session.id,
       })).catch(() => {});
@@ -98,6 +104,7 @@ export function Sessions({ userId }: { userId: string }) {
     function loseMembership() {
       if (stopped) return;
       activeRef.current = null;
+      setSnapshot(null);
       setActive(null);
       setNotice('Подключение к сессии завершено. Возможно, истекло время активности или сессия была удалена. Войдите снова.');
     }
@@ -128,14 +135,15 @@ export function Sessions({ userId }: { userId: string }) {
       reading = true;
       try {
         const { data, error } = await supabase.from('vtt_table_states')
-          .select('session_id,state,updated_at').eq('session_id', id).maybeSingle();
+          .select('session_id,state,map_revision,updated_at').eq('session_id', id).maybeSingle();
         if (error) throw error;
         if (stopped) return;
         if (!data) {
           setTableStatus('Состояние стола недоступно. Проверяем соединение…');
           void heartbeat();
-        } else if (validMembership) {
-          setTableStatus('Общий стол подключён');
+        } else {
+          acceptSnapshot(readSnapshot(id, data.state, data.map_revision));
+          if (validMembership) setTableStatus('Общий стол подключён');
         }
       } catch (error) {
         if (!stopped) setTableStatus('Ошибка загрузки стола: ' + errorMessage(error));
@@ -144,16 +152,20 @@ export function Sessions({ userId }: { userId: string }) {
     void heartbeat();
     void readTable();
     const pulse = window.setInterval(() => { void heartbeat(); }, HEARTBEAT);
-    const poll = window.setInterval(() => { void readTable(); }, LIST_REFRESH);
+    const channel = supabase.channel('table-map-' + id + '-' + crypto.randomUUID())
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'vtt_table_states', filter: 'session_id=eq.' + id }, () => { void readTable(); })
+      .subscribe();
+    const poll = window.setInterval(() => { void readTable(); }, 3000);
     const resume = () => { if (!document.hidden) { void heartbeat(); void readTable(); } };
     document.addEventListener('visibilitychange', resume);
     return () => {
       stopped = true;
       window.clearInterval(pulse);
       window.clearInterval(poll);
+      void supabase.removeChannel(channel);
       document.removeEventListener('visibilitychange', resume);
     };
-  }, [active]);
+  }, [active, acceptSnapshot]);
 
   async function action(label: string, fn: () => Promise<void>) {
     if (busyRef.current) return;
@@ -201,6 +213,7 @@ export function Sessions({ userId }: { userId: string }) {
       }
       const joined = { session, role };
       activeRef.current = joined;
+      setSnapshot(null);
       setTableStatus('Подключение к столу…');
       setActive(joined);
     });
@@ -220,6 +233,7 @@ export function Sessions({ userId }: { userId: string }) {
       }
       activeRef.current = null;
       if (alive.current) {
+        setSnapshot(null);
         setActive(null);
         setNotice(warning);
       }
@@ -243,17 +257,12 @@ export function Sessions({ userId }: { userId: string }) {
   }
 
   if (active) return (
-    <section className="panel table-panel">
-      <div className="section-bar">
-        <div><h1>{active.session.name}</h1><span className="role-badge">{active.role === 'master' ? 'Мастер' : 'Игрок'}</span></div>
-        <button className="secondary" disabled={!!busy} onClick={() => { void leave(); }}>{busy === 'leave' ? 'Выходим…' : 'Выйти из сессии'}</button>
-      </div>
-      {active.session.description && <p className="session-description">{active.session.description}</p>}
-      <p role="status" className="table-status">{tableStatus}</p>
-      <div className="table-empty"><span aria-hidden="true">◇</span><p>Игровой стол</p><small>Карты, сетка и токены появятся на следующем этапе.</small></div>
-      {active.role === 'player' && <p className="muted">Выбор персонажа будет доступен после добавления листов персонажей.</p>}
-      {notice && <p className="notice" role="alert">{notice}</p>}
-    </section>
+    <Suspense fallback={<section className="panel"><p>Загрузка игрового стола…</p><button onClick={() => void leave()}>Выйти из сессии</button></section>}>
+      <Tabletop key={active.session.id} sessionId={active.session.id} sessionName={active.session.name}
+        role={active.role} snapshot={snapshot?.sessionId === active.session.id ? snapshot : null}
+        tableStatus={tableStatus} leaving={busy === 'leave'} onSnapshot={acceptSnapshot}
+        onLeave={leave} onHome={async () => { await leave(); location.hash = ''; }} />
+    </Suspense>
   );
 
   return (
