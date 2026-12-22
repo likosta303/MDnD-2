@@ -56,7 +56,7 @@ function raw(sides:Sides):V[]{
   }
   return hull(ring).map(face => {
   const p = mul(face.normal, 1 / dot(face.normal, face.center));
-  return [p[0], p[1], p[2] * 0.75] as V;
+  return [p[0], p[1], p[2] * 0.65] as V;
 });
 }
 
